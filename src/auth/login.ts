@@ -1,4 +1,4 @@
-import { request, type Request, type Response } from 'express'
+import { type Request, type Response } from 'express'
 import { Autenticaveis } from './authEntity.js'
 import { access, refresh } from './tokens.js'
 
@@ -9,13 +9,14 @@ import { decryptPassword } from '../utils/senhaUtils.js'
 export const login = async (req: Request, res: Response): Promise<Response> => {
   const { email, senha } = req.body
 
-  if (req.userId) {
+  if (req.userId != null) {
     const autenticavel = await AppDataSource.manager.findOne(Autenticaveis, {
       select: ['id', 'role', 'rota'],
       where: { id: req.userId }
     })
 
     if (autenticavel == null) {
+      req.security_log.error({ email, senha }, 'Não encontrado!')
       throw new AppError('Não encontrado!', 404)
     }
 
@@ -35,12 +36,14 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
   })
 
   if (autenticavel == null) {
+    req.security_log.error('Não encontrado!')
     throw new AppError('Não encontrado!', 404)
   } else {
     const { id, rota, role, senha: senhaAuth } = autenticavel
     const senhaCorrespondente = decryptPassword(senhaAuth)
 
     if (senha !== senhaCorrespondente) {
+      req.security_log.error('Senha incorreta!')
       throw new AppError('Senha incorreta!', 401)
     }
 

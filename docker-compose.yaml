@@ -4,12 +4,13 @@ services:
   db:
     image: mysql:latest
     ports:
-      - "3306:3306"
+      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: 12345
       MYSQL_DATABASE: testemed
     volumes:
       - ./mysql:/var/lib/mysql
+      - ./population.sql:/docker-entrypoint-initdb.d/population.sql
     networks:
       - my-networks
 

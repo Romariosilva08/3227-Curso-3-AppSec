@@ -13,7 +13,7 @@ import {
   desativaPaciente,
   exibeTodosPacientes,
   lerPaciente,
-  listaConsultasPaciente,
+  listaConsultasPaciente
 } from './pacienteController.js'
 
 const upload = multer(multerConfig)
